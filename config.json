@@ -3,8 +3,17 @@
   "subtitle": "选择专属通道，开启跨境业务",
   "footer": "承贸通供应链有限公司 · 连接全球商机",
   "channels": [
-    { "name": "通道 1", "url": "https://1592.lol/vip888" },
-    { "name": "通道 2", "url": "https://3568.lol/vip888" },
-    { "name": "通道 3", "url": "https://vip11.lol/vip888" }
+    {
+      "name": "通道 1",
+      "url": "https://1592.lol/vip888"
+    },
+    {
+      "name": "通道 2",
+      "url": "https://3568.lol/vip888"
+    },
+    {
+      "name": "通道 3",
+      "url": "https://vip11.lol/vip888"
+    }
   ]
 }
