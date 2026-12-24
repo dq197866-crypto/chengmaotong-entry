@@ -15,7 +15,7 @@ input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #2e7d6a66
 input:focus{border-color:#81c784}
 .btn{width:100%;margin-top:24px;padding:14px;border:none;border-radius:10px;background:linear-gradient(120deg,#b3d66d,#95bf47);color:#142c23;font-size:16px;font-weight:700;cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
-.msg{margin-top:16px;font-size:14px;min-height:20px}
+.msg{margin-top:16px;font-size:14px;min-height:20px;white-space:pre-wrap;word-break:break-all}
 .msg.ok{color:#81c784}
 .msg.err{color:#ef9a9a}
 .tip{margin-top:12px;font-size:12px;color:#80cbc4}
@@ -49,9 +49,8 @@ input:focus{border-color:#81c784}
 <script>
 const OWNER = 'dq197866-crypto';
 const REPO = 'chengmaotong-entry';
-const PASSWORD = '888888'; // 你可以改成自己的密码
+const PASSWORD = '888888';
 
-// 加载当前配置
 fetch('config.json?t=' + Date.now()).then(r=>r.json()).then(cfg=>{
   const ch = cfg.channels || [];
   document.getElementById('c1').value = ch[0]?.url || '';
@@ -59,7 +58,6 @@ fetch('config.json?t=' + Date.now()).then(r=>r.json()).then(cfg=>{
   document.getElementById('c3').value = ch[2]?.url || '';
 }).catch(()=>{});
 
-// 记住 token
 const savedToken = localStorage.getItem('gh_token');
 if(savedToken) document.getElementById('token').value = savedToken;
 
@@ -87,24 +85,28 @@ async function save(){
   };
 
   try{
-    // 获取当前文件 sha
-    const getRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json`,{
-      headers:{Authorization:`token ${token}`,Accept:'application/vnd.github+json'}
-    });
-    if(!getRes.ok) throw new Error('获取文件失败，请检查 Token 权限');
-    const file = await getRes.json();
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
 
-    // 更新文件
-    const putRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json`,{
-      method:'PUT',
-      headers:{Authorization:`token ${token}`,Accept:'application/vnd.github+json','Content-Type':'application/json'},
-      body:JSON.stringify({
-        message:'Update channel urls via admin',
-        content:btoa(unescape(encodeURIComponent(JSON.stringify(config,null,2)))),
-        sha:file.sha
+    const getRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json`, {headers});
+    const getData = await getRes.json();
+    if(!getRes.ok) throw new Error(`获取文件失败 (${getRes.status}): ${getData.message || JSON.stringify(getData)}`);
+
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(config,null,2))));
+    const putRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/config.json`, {
+      method: 'PUT',
+      headers: {...headers, 'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        message: 'Update channel urls via admin',
+        content: content,
+        sha: getData.sha
       })
     });
-    if(!putRes.ok) throw new Error('更新失败');
+    const putData = await putRes.json();
+    if(!putRes.ok) throw new Error(`更新失败 (${putRes.status}): ${putData.message || JSON.stringify(putData)}`);
 
     localStorage.setItem('gh_token', token);
     msg.className='msg ok';
